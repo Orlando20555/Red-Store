@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Red Store — Roblox Rod Sets</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">R</div>
+      <div class="title">
+        <h1>Red Store</h1>
+      </div>
+    </div>
+    <button class="cart-btn" onclick="toggleCart()">Keranjang (<span id="count">0</span>)</button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h2>Jual Set Rod Terbaik Dan Berbagai Enchant Relic Dari Fisch</h2>
+      <p>Dengan Harga Yang Terjangkau Dan Banyak Promo </p>
+    </section>
+
+    <section class="grid" id="products"></section>
+  </main>
+
+  <div id="cart" class="cart-panel" style="display:none">
+    <div class="cart-header">
+      <h4>Keranjang</h4>
+      <button class="clear-btn" onclick="clearCart()">Hapus Semua</button>
+    </div>
+    <div id="cart-list"></div>
+    <div class="cart-footer">
+      <div>
+        <div style="font-size:12px;color:var(--muted)">Total</div>
+        <div id="total" style="font-weight:800;font-size:18px">Rp0</div>
+      </div>
+      <button class="checkout" onclick="checkout()">Checkout</button>
+    </div>
+  </div>
+
+  <script>
+    const PRODUCTS = [
+      {id:1,name:'Onirifalx Set',price:25000,img:'img/onirifalx.jpg', details:[
+        'Charred Boot x1',
+        'Wrath Scylla x1',
+        'Shiny sparkling wrath floppy x1'
+      ]},
+      {id:2,name:'Elder Moss Riper Set',price:35000,img:'img/eldermoss.jpg', details:[
+        'Shrouded Golden Sea Pearl ×1',
+        'Elder Mossjaw ×1'
+      ]},
+      {id:3,name:'Wind Elemental Rod Set',price:40000,img:'img/wind.jpg', details:[
+        'Shiny Big Bait Crate (~12.8kg) x1',
+        'Shiny King’s Blessing Pufferfish. x1',
+        'Shiny Blessed Whale Shark x1'
+      ]},
+      {id:4,name:'Evil Pitchfork Set',price:15000,img:'img/evil.jpg', details:[
+        'Atlantean Emperor Jelly Fish x1',
+        'Atlantean Barbed Shark x1',
+        'Colossal Ancient Dragon x1'
+      ]},
+      {id:5,name:'Starfall Totem',price:10000,img:'img/starfall.jpg'},
+      {id:6,name:'Exalted Relic',price:1500,img:'img/exalted.jpg'},
+      {id:7,name:'Cosmic Relic',price:2000,img:'img/cosmic.jpg'},
+      {id:9,name:'Blessed Song Relic',price:2000,img:'img/blessed.jpg'}
+    ];
+
+    const cart = [];
+
+    function currency(n){return 'Rp' + n.toLocaleString('id-ID');}
+
+    function renderProducts(list){
+      const container=document.getElementById('products');
+      container.innerHTML='';
+      for(const p of list){
+        const card=document.createElement('div');
+        card.className='card';
+        card.innerHTML=`
+          <div class="img-wrapper">
+            <img src="${p.img}" alt="${p.name}">
+          </div>
+          <div class="card-body">
+            <h3>${p.name}</h3>
+            <div class="price">${currency(p.price)}</div>
+            <div class="actions">
+              <button class="btn buy" onclick="addToCart(${p.id})">Tambah</button>
+              <button class="btn info" onclick="showInfo(${p.id})">Detail</button>
+            </div>
+          </div>`;
+        container.appendChild(card);
+      }
+    }
+
+    function showInfo(id){
+      const p = PRODUCTS.find(x=>x.id===id);
+      let msg = `${p.name}\nHarga: ${currency(p.price)}`;
+      if(p.details && p.details.length > 0){
+        msg += `\n\nBahan Craft:\n- ${p.details.join('\n- ')}`;
+      } else {
+        msg += `\n\nTidak ada  bahan craft.`;
+      }
+      alert(msg);
+    }
+
+    function addToCart(id){
+      const p=PRODUCTS.find(x=>x.id===id);
+      const ex=cart.find(x=>x.id===id);
+      if(ex) ex.qty++; else cart.push({id:p.id,name:p.name,price:p.price,qty:1});
+      updateCartUI();
+      // otomatis tampilkan keranjang
+      document.getElementById('cart').style.display='block';
+    }
+
+    function updateCartUI(){
+      const list=document.getElementById('cart-list');
+      list.innerHTML='';
+      let total=0,count=0;
+      for(const it of cart){
+        total+=it.price*it.qty;count+=it.qty;
+        const div=document.createElement('div');
+        div.className='cart-item';
+        div.innerHTML=`
+          <div>
+            <div class="name">${it.name}</div>
+            <div style="font-size:12px;color:var(--muted)">x${it.qty} · ${currency(it.price)}</div>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="changeQty(${it.id},1)">+</button> 
+            <button class="qty-btn" onclick="changeQty(${it.id},-1)">−</button>
+          </div>
+          <div class="subtotal">${currency(it.price*it.qty)}</div>
+        `;
+        list.appendChild(div);
+      }
+      document.getElementById('total').innerText=currency(total);
+      document.getElementById('count').innerText=count;
+    }
+
+    function changeQty(id,delta){
+      const item=cart.find(x=>x.id===id);
+      if(!item)return;
+      item.qty+=delta;
+      if(item.qty<=0)cart.splice(cart.indexOf(item),1);
+      updateCartUI();
+    }
+
+    function clearCart(){
+      if(confirm("Hapus semua produk di keranjang?")){
+        cart.length = 0;
+        updateCartUI();
+      }
+    }
+
+    function toggleCart(){
+      const el=document.getElementById('cart');
+      el.style.display=el.style.display==='none'?'block':'none';
+    }
+
+    function checkout(){
+      if(cart.length===0){alert('Keranjang kosong.');return;}
+      let message='Halo saya ingin memesan produk dari Red Store:%0A';
+      let total=0;
+      for(const c of cart){
+        message+=`- ${c.qty}x ${c.name} (${currency(c.price*c.qty)})%0A`;
+        total+=c.price*c.qty;
+      }
+      message+=`%0ATotal: ${currency(total)}`;
+      window.open(`https://wa.me/6281284917734?text=${message}`,'_blank');
+    }
+
+    renderProducts(PRODUCTS);
+  </script>
+</body>
+</html>
